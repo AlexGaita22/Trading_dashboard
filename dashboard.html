@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Dashboard - Backtest Stocks & Forex</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📈 Trading Dashboard - Backtest</h1>
+            <p>Testează strategii de trading pe Stocks & Forex</p>
+        </header>
+
+        <!-- Config Panel -->
+        <section class="config-panel">
+            <h2>Configurare Backtest</h2>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label for="marketType">Tip Piață:</label>
+                    <select id="marketType">
+                        <option value="stock">Stock</option>
+                        <option value="forex">Forex</option>
+                    </select>
+                </div>
+
+                <div class="config-item">
+                    <label for="symbol">Simbol:</label>
+                    <input type="text" id="symbol" placeholder="AAPL" value="AAPL">
+                    <div id="symbolSuggestions" class="suggestions"></div>
+                </div>
+
+                <div class="config-item">
+                    <label for="strategy">Strategie:</label>
+                    <select id="strategy">
+                        <option value="heartbeat">Heartbeat (Test)</option>
+                        <option value="sma_cross">SMA Crossover</option>
+                        <option value="rsi">RSI Strategy</option>
+                        <option value="macd">MACD Strategy</option>
+                    </select>
+                </div>
+
+                <div class="config-item">
+                    <label for="startDate">Data Început:</label>
+                    <input type="date" id="startDate" value="2023-01-01">
+                </div>
+
+                <div class="config-item">
+                    <label for="endDate">Data Sfârșit:</label>
+                    <input type="date" id="endDate" value="2024-01-01">
+                </div>
+
+                <div class="config-item">
+                    <label for="initialCapital">Capital Inițial ($):</label>
+                    <input type="number" id="initialCapital" value="10000" min="100" step="100">
+                </div>
+
+                <div class="config-item">
+                    <label for="interval">Interval:</label>
+                    <select id="interval">
+                        <option value="1d" selected>1 Zi</option>
+                        <option value="1m">1 Minut</option>
+                        <option value="5m">5 Minute</option>
+                        <option value="10m">10 Minute</option>
+                        <option value="15m">15 Minute</option>
+                        <option value="30m">30 Minute</option>
+                        <option value="1h">1 Oră</option>
+                        <option value="1wk">1 Săptămână</option>
+                        <option value="1mo">1 Lună</option>
+                    </select>
+                </div>
+
+                <div class="config-item">
+                    <button id="runBacktest" class="btn-primary">▶ Rulează Backtest</button>
+                </div>
+            </div>
+
+            <div id="loadingIndicator" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Rulează backtest-ul...</p>
+            </div>
+
+            <div id="errorMessage" class="error-message" style="display: none;"></div>
+            <div id="warningBanner" class="warning-banner" style="display: none;">
+                <strong>⚠️ Warning:</strong> <span id="warningText"></span>
+            </div>
+        </section>
+
+        <!-- Summary Stats -->
+        <section class="stats-section" id="statsSection" style="display: none;">
+            <h2>Statistici Backtest</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Return</div>
+                    <div class="stat-value" id="statTotalReturn">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Final Equity</div>
+                    <div class="stat-value" id="statFinalEquity">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Trades</div>
+                    <div class="stat-value" id="statTotalTrades">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Win Rate</div>
+                    <div class="stat-value" id="statWinRate">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average Win</div>
+                    <div class="stat-value" id="statAvgWin">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average Loss</div>
+                    <div class="stat-value" id="statAvgLoss">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Profit Factor</div>
+                    <div class="stat-value" id="statProfitFactor">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Max Drawdown</div>
+                    <div class="stat-value" id="statMaxDrawdown">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Sharpe Ratio</div>
+                    <div class="stat-value" id="statSharpeRatio">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Largest Win</div>
+                    <div class="stat-value" id="statLargestWin">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Largest Loss</div>
+                    <div class="stat-value" id="statLargestLoss">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg Trade Duration</div>
+                    <div class="stat-value" id="statAvgDuration">-</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Diagnostics Panel -->
+        <section class="diagnostics-section" id="diagnosticsSection" style="display: none;">
+            <h2>Diagnostics</h2>
+            <div class="diagnostics-grid">
+                <div class="diag-item">
+                    <span class="diag-label">Provider:</span>
+                    <span class="diag-value" id="diagProvider">-</span>
+                </div>
+                <div class="diag-item">
+                    <span class="diag-label">Total Bars:</span>
+                    <span class="diag-value" id="diagTotalBars">-</span>
+                </div>
+                <div class="diag-item">
+                    <span class="diag-label">Buy Signals:</span>
+                    <span class="diag-value" id="diagBuySignals">-</span>
+                </div>
+                <div class="diag-item">
+                    <span class="diag-label">Sell Signals:</span>
+                    <span class="diag-value" id="diagSellSignals">-</span>
+                </div>
+                <div class="diag-item">
+                    <span class="diag-label">Executed Trades:</span>
+                    <span class="diag-value" id="diagExecutedTrades">-</span>
+                </div>
+                <div class="diag-item">
+                    <span class="diag-label">Interval:</span>
+                    <span class="diag-value" id="diagInterval">-</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Price Chart -->
+        <section class="chart-section" id="priceChartSection" style="display: none;">
+            <h2>Price Chart</h2>
+            <canvas id="priceChart"></canvas>
+        </section>
+
+        <!-- Equity Curve Chart -->
+        <section class="chart-section" id="chartSection" style="display: none;">
+            <h2>Equity Curve & Trade Signals</h2>
+            <canvas id="equityChart"></canvas>
+        </section>
+
+        <!-- Trades Table -->
+        <section class="trades-section" id="tradesSection" style="display: none;">
+            <h2>Trade-uri Executate</h2>
+            
+            <!-- Controls -->
+            <div class="trades-controls">
+                <div class="control-group">
+                    <label>Show:</label>
+                    <select id="tradesFilter">
+                        <option value="all">All Trades</option>
+                        <option value="winners">Winners Only</option>
+                        <option value="losers">Losers Only</option>
+                        <option value="stop_loss">Stop Loss</option>
+                        <option value="take_profit">Take Profit</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Sort by:</label>
+                    <select id="tradesSort">
+                        <option value="entry_time">Entry Time</option>
+                        <option value="pnl">P/L ($)</option>
+                        <option value="duration">Duration</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Page size:</label>
+                    <select id="tradesPageSize">
+                        <option value="25">25</option>
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                        <option value="200">200</option>
+                        <option value="all">All</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <span id="tradesInfo">Showing 0 of 0 trades</span>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="tradesTable">
+                    <thead>
+                        <tr>
+                            <th>Entry Time</th>
+                            <th>Exit Time</th>
+                            <th>Duration</th>
+                            <th>Type</th>
+                            <th>Entry Price</th>
+                            <th>Exit Price</th>
+                            <th>P/L ($)</th>
+                            <th>P/L (%)</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradesTableBody">
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="tradesPagination" style="display: none;">
+                <button id="prevPage" disabled>Previous</button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button id="nextPage" disabled>Next</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
+

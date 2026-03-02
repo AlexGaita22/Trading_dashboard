@@ -1,282 +1,194 @@
-# 📊 Trading Lab Dashboard
+# Trading Dashboard - Backtest pentru Stocks & Forex
 
-> Comprehensive backtesting and simulation platform for testing trading strategies with historical data analysis
-
-<img width="1402" height="813" alt="image" src="https://github.com/user-attachments/assets/be1f396e-7521-4677-81a9-a9cdf367c74a" />
-<img width="1397" height="1200" alt="image" src="https://github.com/user-attachments/assets/62e61782-53d3-43c8-a2ec-bffae7590e48" />
-<img width="1401" height="328" alt="image" src="https://github.com/user-attachments/assets/68a1fb6c-93e8-4633-9166-0d058daf0e0c" />
-<img width="1401" height="328" alt="image" src="https://github.com/user-attachments/assets/02127ad4-3e69-4022-99b9-709d12bab17e" />
-
-
-## 📋 Overview
-
-**Trading Lab Dashboard** is a powerful Python-based platform for **testing trading strategies** against historical market data to determine their profitability potential before risking real capital.
-
-**Core Purpose:**
-- 📈 **Backtest** trading theories on years of historical data
-- 💰 **Simulate** how much money you would have made/lost
-- 📊 **Analyze** strategy performance with comprehensive metrics
-- 🎯 **Compare** multiple strategies side-by-side
-- ⚠️ **Validate** ideas before live trading
-
-**Perfect for:**
-- Retail traders testing new strategies
-- Algorithm developers validating logic
-- Students learning quantitative finance
-- Researchers analyzing market patterns
-
----
-
-## ✨ Key Features
-
-### 🧪 Strategy Testing Engine
-- **Historical Data Integration** - Download years of price data (stocks, forex, crypto)
-- **Custom Strategy Input** - Define your trading rules (indicators, entry/exit conditions)
-- **Realistic Simulation** - Includes transaction costs, slippage, and realistic execution
-- **Multiple Timeframes** - Test on 1-minute to daily candles
-- **Walk-Forward Testing** - Validate strategy robustness over time
-
-### 📊 Performance Analytics
-- **Profit/Loss Tracking** - See exact gains/losses over testing period
-- **Risk Metrics** - Sharpe ratio, max drawdown, volatility
-- **Trade Statistics** - Win rate, average profit per trade, total trades
-- **Equity Curve** - Visual representation of account growth
-- **Drawdown Analysis** - Identify worst losing periods
-
-### 🎨 Interactive Dashboard
-- **Real-time Charts** - Candlestick charts with trade markers
-- **Indicator Overlays** - Visualize moving averages, RSI, MACD, etc.
-- **Trade History Table** - Detailed log of every simulated trade
-- **Comparison View** - Side-by-side strategy performance
-- **Export Reports** - PDF/CSV reports for documentation
-
-
-
-
-## 🛠️ Tech Stack
-
-**Backend:**
-- **Python 3.11+** - Core language
-- **Pandas** - Data manipulation and analysis
-- **NumPy** - Numerical computations
-- **TA-Lib** - Technical analysis indicators (optional)
-
-**Data & Backtesting:**
-- **yfinance** - Free historical stock data
-
-**Visualization:**
-- **Plotly** - Interactive charts
-- **Dash** / **Streamlit** - Dashboard framework
-- **Matplotlib** - Static plots for reports
-
----
+Aplicație Python simplă cu dashboard web pentru backtesting strategii de trading pe stocks și forex.
 
 ## 🚀 Quick Start
 
+### Instalare (Windows PowerShell)
 
-```
+#### Opțiunea 1: Python Standard Windows (RECOMANDAT)
 
-### Installation
+```powershell
+cd trading_dashboard
 
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/trading-lab-dashboard.git
-cd trading-lab-dashboard
-
-# Create virtual environment
+# Creează virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
 
-# Install dependencies
+# Activează venv-ul
+.\venv\Scripts\Activate.ps1
+
+# Instalează dependențele
 pip install -r requirements.txt
+
+# Rulează aplicația
+python app.py
 ```
 
-**requirements.txt:**
-```
-pandas>=2.0.0
-numpy>=1.24.0
-yfinance>=0.2.18
-backtrader>=1.9.78
-plotly>=5.14.0
-streamlit>=1.22.0
-dash>=2.9.0
-pandas-ta>=0.3.14
-scipy>=1.10.0
+#### Opțiunea 2: Folosind Scripturi Automate
 
-```
+```powershell
+cd trading_dashboard
 
-## 📖 Usage Guide
+# Creează venv (dacă nu există)
+python -m venv venv
 
-### 1. Basic Strategy Test
+# Rulează scriptul de instalare
+.\install_deps.ps1
 
-**Step 1: Define Your Strategy**
-
-```python
-# Example: Simple Moving Average Crossover
-from backtesting import Strategy
-
-class MovingAverageCrossover(Strategy):
-    # Parameters
-    fast_period = 20
-    slow_period = 50
-    
-    def init(self):
-        # Calculate indicators
-        self.fast_ma = self.I(SMA, self.data.Close, self.fast_period)
-        self.slow_ma = self.I(SMA, self.data.Close, self.slow_period)
-    
-    def next(self):
-        # Trading logic
-        if crossover(self.fast_ma, self.slow_ma):
-            self.buy()  # Golden cross
-        elif crossover(self.slow_ma, self.fast_ma):
-            self.position.close()  # Death cross
+# Pornește aplicația
+.\start.ps1
 ```
 
-**Step 2: Load Historical Data**
+#### Opțiunea 3: MSYS2 Python (dacă folosești MSYS2)
 
-```python
-import yfinance as yf
+**PROBLEMĂ:** MSYS2 Python poate avea probleme SSL la instalarea numpy/pandas.
 
-# Download 5 years of SPY data
-data = yf.download('SPY', start='2019-01-01', end='2024-01-01')
-```
+**SOLUȚII:**
 
-**Step 3: Run Backtest**
+1. **Instalează numpy/pandas din MSYS2 pacman:**
+   ```bash
+   # În MSYS2 UCRT64 terminal
+   pacman -S mingw-w64-ucrt-x86_64-python-numpy
+   pacman -S mingw-w64-ucrt-x86_64-python-pandas
+   pacman -S mingw-w64-ucrt-x86_64-python-pip
+   
+   # Apoi instalează restul din venv
+   .\venv\bin\python.exe -m pip install Flask flask-cors yfinance requests python-dotenv
+   ```
 
-```python
-from backtesting import Backtest
+2. **Configurează SSL pentru MSYS2:**
+   ```bash
+   pacman -S ca-certificates
+   # Sau configurează manual certificatele SSL
+   ```
 
-bt = Backtest(data, MovingAverageCrossover, cash=10000, commission=.002)
-stats = bt.run()
+3. **Folosește Python standard Windows** (cea mai simplă soluție)
 
-print(stats)
-```
+Deschide browser-ul la: **http://localhost:5000**
 
-**Output:**
-```
-Start                     2019-01-01 00:00:00
-End                       2023-12-31 00:00:00
-Duration                   1825 days 00:00:00
-Exposure Time [%]                    78.32
-Equity Final [$]                  14,523.45
-Equity Peak [$]                   15,234.12
-Return [%]                           45.23
-Buy & Hold Return [%]                38.67
-Return (Ann.) [%]                     7.82
-Volatility (Ann.) [%]                18.45
-Sharpe Ratio                          0.42
-Max. Drawdown [%]                   -22.34
-Avg. Drawdown [%]                    -5.67
-Max. Drawdown Duration       234 days 00:00:00
-# Trades                                 87
-Win Rate [%]                         54.02
-Best Trade [%]                       12.34
-Worst Trade [%]                      -8.45
-```
+### Dacă întâmpini erori la instalare:
 
----
+1. **Eroare "Cannot import 'setuptools.build_meta'":**
+   ```powershell
+   python -m pip install --upgrade setuptools wheel pip
+   python -m pip install -r requirements.txt
+   ```
 
+2. **Eroare SSL cu numpy/pandas în MSYS2:**
+   - Vezi soluțiile de mai sus pentru MSYS2
+   - SAU folosește Python standard Windows (recomandat)
 
+3. **Eroare "ModuleNotFoundError: No module named 'pandas'":**
+   - Rulează `.\install_deps.ps1` pentru diagnosticare
+   - Sau instalează manual: `pip install numpy pandas yfinance`
 
+## 📋 Funcționalități
 
+- ✅ Dashboard web simplu (HTML/CSS/JS)
+- ✅ Suport pentru Stocks & Forex
+- ✅ Încărcare date istorice gratuite (yfinance)
+- ✅ Testare strategii multiple
+- ✅ Rezultate complete cu statistici financiare
+- ✅ Vizualizare grafică cu equity curve și trade signals
+- ✅ Tabel detaliat cu toate trade-urile
 
-**Interpretation:**
-- ✅ Strategy was profitable (+378%)
-- ⚠️ Underperformed simple holding (+425%)
-- ✅ Lower risk (58% drawdown vs. 70% for BH)
-- 💡 **Conclusion:** Good for risk management, not max profit
+## 📊 Strategii Disponibile
 
----
+1. **SMA Crossover** - Golden Cross / Death Cross
+2. **RSI Strategy** - Oversold/Overbought signals
+3. **MACD Strategy** - MACD line crossover
 
-## 🎓 Educational Resources
+## 🎯 Utilizare
 
+1. Selectează tipul de piață (Stock sau Forex)
+2. Introdu simbolul (ex: AAPL pentru stocks, EUR/USD pentru forex)
+3. Alege strategia
+4. Setează perioada de testare
+5. Click pe "Rulează Backtest"
+6. Vezi rezultatele complete!
 
-## ⚠️ Important Disclaimers
+## 📈 Statistici Calculate
 
-### Reality Check
+- Total Return ($ și %)
+- Final Equity
+- Total Trades
+- Win Rate
+- Average Win / Average Loss
+- Largest Win / Largest Loss
+- Profit Factor
+- Sharpe Ratio
+- Max Drawdown
+- Average Trade Duration
+- Și multe altele...
 
-**Backtesting ≠ Future Performance**
-
-❌ **Common Pitfalls:**
-- **Overfitting:** Strategy works perfectly on past data but fails live
-- **Look-ahead bias:** Using future information accidentally
-- **Survivorship bias:** Testing only on assets that survived
-- **Data quality:** Bad data = bad results
-- **Execution assumptions:** Real slippage > simulated slippage
-
-✅ **Best Practices:**
-- Always use out-of-sample testing
-- Include realistic transaction costs (0.1-0.5%)
-- Test on multiple assets/timeframes
-- Use walk-forward analysis
-- Paper trade before going live
-
----
-
-### Risk Warning
-
-```
-⚠️  RISK DISCLOSURE:
-
-Trading involves substantial risk of loss and is not
-suitable for all investors.
-
-This tool is for EDUCATIONAL PURPOSES ONLY.
-
-Past performance does NOT guarantee future results.
-
-The creators of this software are NOT responsible
-for any trading losses incurred.
-
-Consult a licensed financial advisor before trading
-with real money.
-```
-
----
-
-## 🐛 Known Limitations
-
-- **Data quality** depends on yfinance API (free data has gaps)
-- **Execution modeling** is simplified (no market impact, instant fills)
-- **No options/futures** support (stocks/crypto only currently)
-- **Limited to daily/hourly** data (no tick-level precision)
-- **Performance** slows with large datasets (>10 years, 1-min bars)
-
-**Workarounds:**
-- Use paid data providers for production
-- Paper trade to validate execution assumptions
-- Start with daily data, then move to intraday
-- Optimize code or use distributed computing for large tests
-
----
-
-## 🚀 Deployment
-
-### Local Development
-
-```bash
-# Run with hot reload
+## 🔧 Structură Aplicație
 
 ```
+trading_dashboard/
+├── app.py                  # Flask server principal
+├── backtest.py            # Engine de backtesting
+├── data_provider.py       # Încărcare date (stocks + forex)
+├── strategies/            # Folder cu strategii
+│   ├── __init__.py
+│   ├── base.py           # Clasa de bază
+│   ├── sma_cross.py      # SMA crossover
+│   ├── rsi.py            # RSI
+│   └── macd.py           # MACD
+├── templates/
+│   └── dashboard.html    # UI principal
+├── static/
+│   ├── style.css
+│   └── app.js
+└── requirements.txt
+```
 
+## 📝 Adăugare Strategie Nouă
 
-## 🤝 Contributing
+1. Creează un fișier nou în `strategies/` (ex: `my_strategy.py`)
+2. Moștenește din `BaseStrategy`
+3. Implementează metodele:
+   - `analyze(df, current_index)` - returnează acțiunea (buy/sell/hold)
+   - `get_stop_loss(entry_price, direction)` - opțional
+   - `get_take_profit(entry_price, direction)` - opțional
+4. Adaugă strategia în `app.py` în `AVAILABLE_STRATEGIES`
 
-Contributions welcome! Areas needing help:
+## 🌐 Date Gratuite
 
-- [ ] Additional strategy examples
-- [ ] More technical indicators
-- [ ] Options/futures support
-- [ ] Machine learning integration
-- [ ] UI/UX improvements
-- [ ] Documentation translations
+- **Stocks**: Yahoo Finance (yfinance) - unlimited, gratuit
+- **Forex**: Yahoo Finance (yfinance) - format: EUR/USD → EURUSD=X
 
+## ⚙️ Parametri Backtest
 
----
+- **Commission Rate**: 0.1% (default)
+- **Slippage Rate**: 0.05% (default)
+- **Position Size**: 100% din capital disponibil
 
+## 📦 Dependențe
 
-- 📧 **Email**: alexandrugaita2016@gmail.com
+- Flask 3.0.0
+- yfinance 0.2.32
+- pandas 2.0.3
+- numpy 1.24.3
 
-⭐ **If you find this project useful, please star it on GitHub!**
+## 🐛 Troubleshooting
+
+**Eroare la încărcarea datelor:**
+- Verifică că simbolul este corect
+- Verifică conexiunea la internet
+- Pentru forex, folosește formatul corect (EUR/USD)
+
+**Backtest-ul nu rulează:**
+- Verifică că datele de început și sfârșit sunt corecte
+- Verifică că capitalul inițial > 0
+- Verifică console-ul browser-ului pentru erori
+
+## 📄 Licență
+
+Această aplicație este creată pentru scopuri educaționale.
+
+## 🎓 Note
+
+- Rezultatele sunt pentru analiză istorică, nu garantează performanțe viitoare
+- Comisioanele și slippage-ul sunt simulate
+- Datele istorice pot avea diferențe față de datele reale de tranzacționare
 
